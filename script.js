@@ -1,5 +1,5 @@
 // ============================================================
-// CONFIGURAÇÃO DA LOJA (EDITE OS PREÇOS, WHATSAPP E PLANILHA)
+// CONFIGURAÇÃO DA LOJA (EDITE WHATSAPP E PLANILHA)
 // ============================================================
 const WHATSAPP_NUMERO = "5581989793577";
 
@@ -8,24 +8,22 @@ const WHATSAPP_NUMERO = "5581989793577";
 const SHEET_CSV_URL = "";
 
 // Fallback local caso a planilha ainda não esteja configurada ou falhe:
-// precoKg: valor do quilo fracionado
-// precoPeca: valor do quilo na peça fechada
 const MALHAS = [
-    { id: "summer", nome: "Summerplex liso", imagem: "summer.png", rendimento: "3,3 metros", gramatura: "180", largura: "165cm", precoKg: 31, precoPeca: 29.90 },
-    { id: "suplex", nome: "Suplex", imagem: "suplex.png", rendimento: "X metros", gramatura: "X", largura: "Xcm", precoKg: 0, precoPeca: 0 },
-    { id: "suplex-estampado", nome: "Suplex Estampado", imagem: "suplex-estampado.png", rendimento: "X metros", gramatura: "X", largura: "Xcm", precoKg: 0, precoPeca: 0 },
-    { id: "suplex-digital", nome: "Suplex Digital", imagem: "suplex-digital.png", rendimento: "X metros", gramatura: "X", largura: "Xcm", precoKg: 0, precoPeca: 0 },
-    { id: "suede", nome: "Suede", imagem: "suede.png", rendimento: "X metros", gramatura: "X", largura: "Xcm", precoKg: 0, precoPeca: 0 },
-    { id: "suede-estampado", nome: "Suede Estampado", imagem: "suede-estampado.png", rendimento: "X metros", gramatura: "X", largura: "Xcm", precoKg: 0, precoPeca: 0 },
-    { id: "suede-digital", nome: "Suede Digital", imagem: "suede-digital.png", rendimento: "X metros", gramatura: "X", largura: "Xcm", precoKg: 0, precoPeca: 0 },
-    { id: "moletom", nome: "Moletom", imagem: "moletom.png", rendimento: "X metros", gramatura: "X", largura: "Xcm", precoKg: 0, precoPeca: 0 },
-    { id: "vogue", nome: "Malha Vogue", imagem: "vogue.png", rendimento: "X metros", gramatura: "X", largura: "Xcm", precoKg: 0, precoPeca: 0 },
-    { id: "vogue-estampado", nome: "Vogue Estampado", imagem: "vogue-estampado.png", rendimento: "X metros", gramatura: "X", largura: "Xcm", precoKg: 0, precoPeca: 0 },
-    { id: "vogue-digital", nome: "Vogue Digital", imagem: "vogue-digital.png", rendimento: "X metros", gramatura: "X", largura: "Xcm", precoKg: 0, precoPeca: 0 },
-    { id: "algodao", nome: "Algodão", imagem: "algodao.png", rendimento: "X metros", gramatura: "X", largura: "Xcm", precoKg: 0, precoPeca: 0 },
-    { id: "cacharrel", nome: "Cacharrel", imagem: "cacharrel.png", rendimento: "X metros", gramatura: "X", largura: "Xcm", precoKg: 0, precoPeca: 0 },
-    { id: "cirre", nome: "Cirrê", imagem: "cirre.png", rendimento: "X metros", gramatura: "X", largura: "Xcm", precoKg: 0, precoPeca: 0 },
-    { id: "malha-pp", nome: "Malha PP", imagem: "malha-pp.png", rendimento: "X metros", gramatura: "X", largura: "Xcm", precoKg: 0, precoPeca: 0 }
+    { id: "summer", nome: "Summerplex liso", imagem: "summer.png", rendimento: "3,3 metros", gramatura: "180", largura: "165cm" },
+    { id: "suplex", nome: "Suplex", imagem: "suplex.png", rendimento: "X metros", gramatura: "X", largura: "Xcm" },
+    { id: "suplex-estampado", nome: "Suplex Estampado", imagem: "suplex-estampado.png", rendimento: "X metros", gramatura: "X", largura: "Xcm" },
+    { id: "suplex-digital", nome: "Suplex Digital", imagem: "suplex-digital.png", rendimento: "X metros", gramatura: "X", largura: "Xcm" },
+    { id: "suede", nome: "Suede", imagem: "suede.png", rendimento: "X metros", gramatura: "X", largura: "Xcm" },
+    { id: "suede-estampado", nome: "Suede Estampado", imagem: "suede-estampado.png", rendimento: "X metros", gramatura: "X", largura: "Xcm" },
+    { id: "suede-digital", nome: "Suede Digital", imagem: "suede-digital.png", rendimento: "X metros", gramatura: "X", largura: "Xcm" },
+    { id: "moletom", nome: "Moletom", imagem: "moletom.png", rendimento: "X metros", gramatura: "X", largura: "Xcm" },
+    { id: "vogue", nome: "Malha Vogue", imagem: "vogue.png", rendimento: "X metros", gramatura: "X", largura: "Xcm" },
+    { id: "vogue-estampado", nome: "Vogue Estampado", imagem: "vogue-estampado.png", rendimento: "X metros", gramatura: "X", largura: "Xcm" },
+    { id: "vogue-digital", nome: "Vogue Digital", imagem: "vogue-digital.png", rendimento: "X metros", gramatura: "X", largura: "Xcm" },
+    { id: "algodao", nome: "Algodão", imagem: "algodao.png", rendimento: "X metros", gramatura: "X", largura: "Xcm" },
+    { id: "cacharrel", nome: "Cacharrel", imagem: "cacharrel.png", rendimento: "X metros", gramatura: "X", largura: "Xcm" },
+    { id: "cirre", nome: "Cirrê", imagem: "cirre.png", rendimento: "X metros", gramatura: "X", largura: "Xcm" },
+    { id: "malha-pp", nome: "Malha PP", imagem: "malha-pp.png", rendimento: "X metros", gramatura: "X", largura: "Xcm" }
 ];
 
 const unidadeSelecionada = {};
@@ -36,25 +34,6 @@ MALHAS.forEach(m => {
 });
 
 let carrinho = [];
-
-function formatarMoeda(valor) {
-    return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
-
-function obterPreco(malha, unidade) {
-    return unidade === "kg" ? malha.precoKg : malha.precoPeca;
-}
-
-function parsearPreco(valor) {
-    if (valor === undefined || valor === null) return 0;
-    const limpo = String(valor)
-        .replace(/R\$/gi, "")
-        .replace(/\s+/g, "")
-        .replace(/\.(?=\d{3}(?:,|$))/g, "")
-        .replace(",", ".");
-    const num = parseFloat(limpo);
-    return Number.isFinite(num) ? num : 0;
-}
 
 function parsearLinhaCSV(linha) {
     const campos = [];
@@ -105,8 +84,6 @@ async function carregarPlanilha() {
         const iRend = idx("rendimento");
         const iGram = idx("gramatura");
         const iLarg = idx("largura");
-        const iPrecoKg = idx("precokg");
-        const iPrecoPeca = idx("precopeca");
         const iAtivo = idx("ativo");
 
         const itens = linhas.slice(1).map(linha => {
@@ -128,9 +105,7 @@ async function carregarPlanilha() {
                 imagem: (iImagem >= 0 && c[iImagem]) ? c[iImagem] : (fallback.imagem || `${id}.png`),
                 rendimento: (iRend >= 0 && c[iRend]) ? c[iRend] : (fallback.rendimento || "X metros"),
                 gramatura: (iGram >= 0 && c[iGram]) ? c[iGram] : (fallback.gramatura || "X"),
-                largura: (iLarg >= 0 && c[iLarg]) ? c[iLarg] : (fallback.largura || "Xcm"),
-                precoKg: iPrecoKg >= 0 ? parsearPreco(c[iPrecoKg]) : (fallback.precoKg || 0),
-                precoPeca: iPrecoPeca >= 0 ? parsearPreco(c[iPrecoPeca]) : (fallback.precoPeca || 0)
+                largura: (iLarg >= 0 && c[iLarg]) ? c[iLarg] : (fallback.largura || "Xcm")
             };
         }).filter(Boolean);
 
@@ -183,11 +158,8 @@ function renderCatalogo() {
 
     grid.innerHTML = filtradas.map(m => {
         const unidade = unidadeSelecionada[m.id] || "kg";
-        const preco = obterPreco(m, unidade);
-        const textoPreco = preco > 0 ? `${formatarMoeda(preco)} / kg` : "Sob consulta";
-        const classePreco = preco > 0 ? "price-value" : "price-value consulta";
-        const labelUnidade = unidade === "kg" ? "Kg fracionado:" : "Kg na peça fechada:";
-        const notaPeca = unidade === "peca"
+        const isPeca = unidade === "peca";
+        const notaPeca = isPeca
             ? `<p class="peca-nota">Rolos em torno de 19–20 kg</p>`
             : "";
         const corAtual = escaparHtml(coresSelecionadas[m.id] || "");
@@ -218,10 +190,6 @@ function renderCatalogo() {
                             placeholder="Ex: Preto, Branco, Azul marinho"
                             oninput="atualizarCorCard('${m.id}', this.value)"
                         >
-                    </div>
-                    <div class="price-row">
-                        <span class="price-label">${labelUnidade}</span>
-                        <span class="${classePreco}">${textoPreco}</span>
                     </div>
                     ${notaPeca}
                     <div class="qty-and-add">
@@ -258,13 +226,13 @@ function adicionarAoCarrinho(id) {
             nome: malha.nome,
             unidade,
             quantidade,
-            cores,
-            precoUnitario: obterPreco(malha, unidade)
+            cores
         });
     }
 
     atualizarCarrinhoUI();
-    mostrarToast(`${quantidade} Kg (${unidade === "kg" ? "fracionado" : "na peça fechada"}) de ${malha.nome} adicionado!`);
+    const labelToast = unidade === "kg" ? `${quantidade} Kg (fracionado)` : `${quantidade} peça(s) fechada(s)`;
+    mostrarToast(`${labelToast} de ${malha.nome} adicionado!`);
 }
 
 function atualizarCorCarrinho(index, valor) {
@@ -288,23 +256,12 @@ function atualizarCarrinhoUI() {
     const container = document.getElementById("cart-items");
     if (carrinho.length === 0) {
         container.innerHTML = `<div class="empty-cart">Seu pedido ainda está vazio.<br>Escolha suas malhas no catálogo!</div>`;
-        document.getElementById("cart-total-value").textContent = "R$ 0,00";
         return;
     }
 
-    let temPrecoPendente = false;
-    let total = 0;
-
     container.innerHTML = carrinho.map((item, idx) => {
-        const unidadeTexto = item.unidade === "kg" ? "Kg (fracionado)" : "Kg (na peça fechada)";
-        let precoTexto = "Sob consulta";
-        if (item.precoUnitario > 0) {
-            const sub = item.precoUnitario * item.quantidade;
-            total += sub;
-            precoTexto = formatarMoeda(sub);
-        } else {
-            temPrecoPendente = true;
-        }
+        const isPeca = item.unidade === "peca";
+        const unidadeTexto = isPeca ? "Peça Fechada" : "Kg (fracionado)";
 
         return `
             <div class="cart-item">
@@ -331,20 +288,11 @@ function atualizarCarrinhoUI() {
                         <input type="number" value="${item.quantidade}" readonly>
                         <button type="button" onclick="atualizarQtyCarrinho(${idx}, 1)">+</button>
                     </div>
-                    <div class="cart-item-price">${precoTexto}</div>
+                    <div class="cart-item-unit">${isPeca ? "Média 19–20 kg/rolo" : "Peso fracionado"}</div>
                 </div>
             </div>
         `;
     }).join("");
-
-    const totalEl = document.getElementById("cart-total-value");
-    if (temPrecoPendente && total === 0) {
-        totalEl.textContent = "Sob consulta";
-    } else if (temPrecoPendente) {
-        totalEl.textContent = `${formatarMoeda(total)} + itens a consultar`;
-    } else {
-        totalEl.textContent = formatarMoeda(total);
-    }
 }
 
 function toggleCart() {
@@ -368,35 +316,24 @@ function enviarWhatsApp() {
     const nomeCliente = document.getElementById("cliente-nome").value.trim();
     const obs = document.getElementById("cliente-obs").value.trim();
 
-    let mensagem = `Olá, PM Malhas! Gostaria de fazer o seguinte pedido:\n\n`;
+    let mensagem = `Olá, PM Malhas! Gostaria de solicitar separação para o seguinte pedido:\n\n`;
     if (nomeCliente) {
         mensagem += `*Cliente:* ${nomeCliente}\n\n`;
     }
 
-    let total = 0;
-    let temConsulta = false;
+    let temPecaFechada = false;
 
     carrinho.forEach(item => {
-        const unidadeTexto = item.unidade === "kg" ? "Kg (fracionado)" : "Kg (na peça fechada)";
+        const isPeca = item.unidade === "peca";
+        if (isPeca) temPecaFechada = true;
+        const unidadeTexto = isPeca ? "peça(s) fechada(s)" : "Kg (fracionado)";
         const coresTexto = item.cores && item.cores.trim() ? item.cores.trim() : "A combinar";
 
-        if (item.precoUnitario > 0) {
-            const sub = item.precoUnitario * item.quantidade;
-            total += sub;
-            mensagem += `• ${item.nome} - ${item.quantidade} ${unidadeTexto} (${formatarMoeda(sub)})\n   Cores: ${coresTexto}\n`;
-        } else {
-            temConsulta = true;
-            mensagem += `• ${item.nome} - ${item.quantidade} ${unidadeTexto} (Sob consulta)\n   Cores: ${coresTexto}\n`;
-        }
+        mensagem += `• ${item.nome} - ${item.quantidade} ${unidadeTexto}\n   Cores: ${coresTexto}\n`;
     });
 
-    if (total > 0) {
-        mensagem += `\n*Total estimado:* ${formatarMoeda(total)}${temConsulta ? " + itens a consultar" : ""}\n`;
-    }
-
-    const temPecaFechada = carrinho.some(item => item.unidade === "peca");
     if (temPecaFechada) {
-        mensagem += `\n_Obs.: peças fechadas pesam em torno de 19 a 20 kg (cobrança por kg)._\n`;
+        mensagem += `\n_Obs.: peças fechadas pesam em torno de 19 a 20 kg._\n`;
     }
 
     if (obs) {
