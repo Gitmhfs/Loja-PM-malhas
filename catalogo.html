@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PM Malhas | Catálogo e Pedidos</title>
+    <link rel="stylesheet" href="estilo.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <a href="index.html" class="brand">
+                <span class="brand-badge">PM</span>
+                <span class="brand-name">PM Malhas</span>
+            </a>
+            <div class="header-actions">
+                <a href="index.html" class="btn-insta">Início</a>
+                <a href="https://www.instagram.com/pm_malhas?avpt=Y2x0MGs4aXlpeHlz" target="_blank" class="btn-insta">Instagram</a>
+                <button type="button" class="btn-cart" onclick="toggleCart()">
+                    Pedido <span class="cart-badge" id="cart-count">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <span class="hero-tag">Loja Caruaru • Atacado e Varejo</span>
+        <h1>PM Malhas</h1>
+        <p>Qualidade e variedade em tecidos para sua confecção. Escolha suas malhas em <strong>Quilos (Kg)</strong> ou <strong>Peça Fechada</strong>, informe as cores para separação e envie direto pelo WhatsApp.</p>
+        <div class="search-box">
+            <input type="text" id="search-input" placeholder="Buscar malha (ex: Suplex, Vogue, Suede, Cirrê...)" oninput="renderCatalogo()">
+        </div>
+    </section>
+
+    <main>
+        <div class="section-header">
+            <h2>Nosso Catálogo</h2>
+            <span id="total-produtos">15 malhas disponíveis</span>
+        </div>
+        <div class="catalogo" id="catalogo-grid"></div>
+    </main>
+
+    <!-- Carrinho Lateral -->
+    <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+    <aside class="cart-drawer" id="cart-drawer">
+        <div class="cart-header">
+            <h3>Seu Pedido</h3>
+            <button type="button" class="btn-close" onclick="toggleCart()">&times;</button>
+        </div>
+        <div class="cart-items" id="cart-items"></div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total estimado:</span>
+                <span id="cart-total-value">Sob consulta</span>
+            </div>
+            <div class="form-group">
+                <label for="cliente-nome">Seu nome (opcional)</label>
+                <input type="text" id="cliente-nome" placeholder="Ex: Maria Silva">
+            </div>
+            <div class="form-group">
+                <label for="cliente-obs">Observações gerais (opcional)</label>
+                <textarea id="cliente-obs" placeholder="Ex: Preferência por tons escuros, combinar entrega..."></textarea>
+            </div>
+            <button type="button" class="btn-whatsapp" onclick="enviarWhatsApp()">Enviar Pedido pelo WhatsApp</button>
+        </div>
+    </aside>
+
+    <div class="toast" id="toast">Item adicionado ao pedido!</div>
+
+    <footer>
+        <p>&copy; 2026 PM Malhas - Todos os direitos reservados.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
