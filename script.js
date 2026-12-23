@@ -1,8 +1,13 @@
 // ============================================================
-// CONFIGURAÇÃO DA LOJA (EDITE OS PREÇOS E DADOS AQUI)
+// CONFIGURAÇÃO DA LOJA (EDITE OS PREÇOS, WHATSAPP E PLANILHA)
 // ============================================================
 const WHATSAPP_NUMERO = "5581989793577";
 
+// Cole aqui o link CSV publicado da aba "Catalogo" do Google Sheets:
+// (Arquivo -> Compartilhar -> Publicar na Web -> aba "Catalogo" -> CSV)
+const SHEET_CSV_URL = "";
+
+// Fallback local caso a planilha ainda não esteja configurada ou falhe:
 // precoKg: valor do quilo fracionado
 // precoPeca: valor do quilo na peça fechada
 const MALHAS = [
@@ -26,18 +31,121 @@ const MALHAS = [
 const unidadeSelecionada = {};
 const coresSelecionadas = {};
 MALHAS.forEach(m => {
-    unidadeSelecionada[m.id] = 'kg';
-    coresSelecionadas[m.id] = '';
+    unidadeSelecionada[m.id] = "kg";
+    coresSelecionadas[m.id] = "";
 });
 
 let carrinho = [];
 
 function formatarMoeda(valor) {
-    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
 function obterPreco(malha, unidade) {
-    return unidade === 'kg' ? malha.precoKg : malha.precoPeca;
+    return unidade === "kg" ? malha.precoKg : malha.precoPeca;
+}
+
+function parsearPreco(valor) {
+    if (valor === undefined || valor === null) return 0;
+    const limpo = String(valor)
+        .replace(/R\$/gi, "")
+        .replace(/\s+/g, "")
+        .replace(/\.(?=\d{3}(?:,|$))/g, "")
+        .replace(",", ".");
+    const num = parseFloat(limpo);
+    return Number.isFinite(num) ? num : 0;
+}
+
+function parsearLinhaCSV(linha) {
+    const campos = [];
+    let atual = "";
+    let entreAspas = false;
+
+    for (let i = 0; i < linha.length; i++) {
+        const ch = linha[i];
+        if (ch === '"') {
+            if (entreAspas && linha[i + 1] === '"') {
+                atual += '"';
+                i++;
+            } else {
+                entreAspas = !entreAspas;
+            }
+        } else if (ch === "," && !entreAspas) {
+            campos.push(atual.trim());
+            atual = "";
+        } else {
+            atual += ch;
+        }
+    }
+    campos.push(atual.trim());
+    return campos;
+}
+
+async function carregarPlanilha() {
+    if (!SHEET_CSV_URL) return;
+
+    try {
+        const resp = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+        if (!resp.ok) throw new Error("Falha ao buscar CSV");
+
+        const texto = await resp.text();
+        const linhas = texto
+            .split(/\r?\n/)
+            .map(l => l.trim())
+            .filter(Boolean);
+
+        if (linhas.length < 2) return;
+
+        const cabecalhos = parsearLinhaCSV(linhas[0]).map(h => h.toLowerCase());
+        const idx = nome => cabecalhos.indexOf(nome.toLowerCase());
+
+        const iId = idx("id");
+        const iNome = idx("nome");
+        const iImagem = idx("imagem");
+        const iRend = idx("rendimento");
+        const iGram = idx("gramatura");
+        const iLarg = idx("largura");
+        const iPrecoKg = idx("precokg");
+        const iPrecoPeca = idx("precopeca");
+        const iAtivo = idx("ativo");
+
+        const itens = linhas.slice(1).map(linha => {
+            const c = parsearLinhaCSV(linha);
+            const ativoTexto = (iAtivo >= 0 ? c[iAtivo] : "SIM").toUpperCase();
+            if (ativoTexto === "NÃO" || ativoTexto === "NAO" || ativoTexto === "FALSE" || ativoTexto === "0") {
+                return null;
+            }
+
+            const nome = iNome >= 0 ? c[iNome] : "";
+            if (!nome) return null;
+
+            const id = (iId >= 0 && c[iId]) ? c[iId] : nome.toLowerCase().replace(/\s+/g, "-");
+            const fallback = MALHAS.find(m => m.id === id) || {};
+
+            return {
+                id,
+                nome,
+                imagem: (iImagem >= 0 && c[iImagem]) ? c[iImagem] : (fallback.imagem || `${id}.png`),
+                rendimento: (iRend >= 0 && c[iRend]) ? c[iRend] : (fallback.rendimento || "X metros"),
+                gramatura: (iGram >= 0 && c[iGram]) ? c[iGram] : (fallback.gramatura || "X"),
+                largura: (iLarg >= 0 && c[iLarg]) ? c[iLarg] : (fallback.largura || "Xcm"),
+                precoKg: iPrecoKg >= 0 ? parsearPreco(c[iPrecoKg]) : (fallback.precoKg || 0),
+                precoPeca: iPrecoPeca >= 0 ? parsearPreco(c[iPrecoPeca]) : (fallback.precoPeca || 0)
+            };
+        }).filter(Boolean);
+
+        if (itens.length > 0) {
+            MALHAS.length = 0;
+            MALHAS.push(...itens);
+            MALHAS.forEach(m => {
+                if (!unidadeSelecionada[m.id]) unidadeSelecionada[m.id] = "kg";
+                if (coresSelecionadas[m.id] === undefined) coresSelecionadas[m.id] = "";
+            });
+            renderCatalogo();
+        }
+    } catch (erro) {
+        console.warn("Usando catálogo local (fallback):", erro);
+    }
 }
 
 function selecionarUnidade(id, unidade) {
@@ -66,23 +174,23 @@ function escaparHtml(texto) {
 }
 
 function renderCatalogo() {
-    const termo = document.getElementById('search-input').value.toLowerCase().trim();
+    const termo = document.getElementById("search-input").value.toLowerCase().trim();
     const filtradas = MALHAS.filter(m => m.nome.toLowerCase().includes(termo));
-    const grid = document.getElementById('catalogo-grid');
+    const grid = document.getElementById("catalogo-grid");
 
-    document.getElementById('total-produtos').textContent =
-        `${filtradas.length} ${filtradas.length === 1 ? 'malha disponível' : 'malhas disponíveis'}`;
+    document.getElementById("total-produtos").textContent =
+        `${filtradas.length} ${filtradas.length === 1 ? "malha disponível" : "malhas disponíveis"}`;
 
     grid.innerHTML = filtradas.map(m => {
-        const unidade = unidadeSelecionada[m.id] || 'kg';
+        const unidade = unidadeSelecionada[m.id] || "kg";
         const preco = obterPreco(m, unidade);
-        const textoPreco = preco > 0 ? `${formatarMoeda(preco)} / kg` : 'Sob consulta';
-        const classePreco = preco > 0 ? 'price-value' : 'price-value consulta';
-        const labelUnidade = unidade === 'kg' ? 'Kg fracionado:' : 'Kg na peça fechada:';
-        const notaPeca = unidade === 'peca'
+        const textoPreco = preco > 0 ? `${formatarMoeda(preco)} / kg` : "Sob consulta";
+        const classePreco = preco > 0 ? "price-value" : "price-value consulta";
+        const labelUnidade = unidade === "kg" ? "Kg fracionado:" : "Kg na peça fechada:";
+        const notaPeca = unidade === "peca"
             ? `<p class="peca-nota">Rolos em torno de 19–20 kg</p>`
-            : '';
-        const corAtual = escaparHtml(coresSelecionadas[m.id] || '');
+            : "";
+        const corAtual = escaparHtml(coresSelecionadas[m.id] || "");
 
         return `
             <section class="card">
@@ -98,8 +206,8 @@ function renderCatalogo() {
                         <p><strong>Largura:</strong> ${m.largura}</p>
                     </div>
                     <div class="unit-selector">
-                        <button type="button" class="unit-btn ${unidade === 'kg' ? 'active' : ''}" onclick="selecionarUnidade('${m.id}', 'kg')">Quilo (Kg)</button>
-                        <button type="button" class="unit-btn ${unidade === 'peca' ? 'active' : ''}" onclick="selecionarUnidade('${m.id}', 'peca')">Peça Fechada</button>
+                        <button type="button" class="unit-btn ${unidade === "kg" ? "active" : ""}" onclick="selecionarUnidade('${m.id}', 'kg')">Quilo (Kg)</button>
+                        <button type="button" class="unit-btn ${unidade === "peca" ? "active" : ""}" onclick="selecionarUnidade('${m.id}', 'peca')">Peça Fechada</button>
                     </div>
                     <div class="color-field">
                         <label for="cor-${m.id}">Cores para separar</label>
@@ -127,16 +235,16 @@ function renderCatalogo() {
                 </div>
             </section>
         `;
-    }).join('');
+    }).join("");
 }
 
 function adicionarAoCarrinho(id) {
     const malha = MALHAS.find(m => m.id === id);
-    const unidade = unidadeSelecionada[id] || 'kg';
+    const unidade = unidadeSelecionada[id] || "kg";
     const qtyInput = document.getElementById(`qty-${id}`);
     const corInput = document.getElementById(`cor-${id}`);
     const quantidade = Math.max(1, parseInt(qtyInput ? qtyInput.value : 1, 10) || 1);
-    const cores = (corInput ? corInput.value : coresSelecionadas[id] || '').trim();
+    const cores = (corInput ? corInput.value : coresSelecionadas[id] || "").trim();
 
     const existente = carrinho.find(
         item => item.id === id && item.unidade === unidade && item.cores.toLowerCase() === cores.toLowerCase()
@@ -156,7 +264,7 @@ function adicionarAoCarrinho(id) {
     }
 
     atualizarCarrinhoUI();
-    mostrarToast(`${quantidade} Kg (${unidade === 'kg' ? 'fracionado' : 'na peça fechada'}) de ${malha.nome} adicionado!`);
+    mostrarToast(`${quantidade} Kg (${unidade === "kg" ? "fracionado" : "na peça fechada"}) de ${malha.nome} adicionado!`);
 }
 
 function atualizarCorCarrinho(index, valor) {
@@ -175,12 +283,12 @@ function atualizarQtyCarrinho(index, delta) {
 
 function atualizarCarrinhoUI() {
     const count = carrinho.reduce((acc, item) => acc + item.quantidade, 0);
-    document.getElementById('cart-count').textContent = count;
+    document.getElementById("cart-count").textContent = count;
 
-    const container = document.getElementById('cart-items');
+    const container = document.getElementById("cart-items");
     if (carrinho.length === 0) {
         container.innerHTML = `<div class="empty-cart">Seu pedido ainda está vazio.<br>Escolha suas malhas no catálogo!</div>`;
-        document.getElementById('cart-total-value').textContent = 'R$ 0,00';
+        document.getElementById("cart-total-value").textContent = "R$ 0,00";
         return;
     }
 
@@ -188,8 +296,8 @@ function atualizarCarrinhoUI() {
     let total = 0;
 
     container.innerHTML = carrinho.map((item, idx) => {
-        const unidadeTexto = item.unidade === 'kg' ? 'Kg (fracionado)' : 'Kg (na peça fechada)';
-        let precoTexto = 'Sob consulta';
+        const unidadeTexto = item.unidade === "kg" ? "Kg (fracionado)" : "Kg (na peça fechada)";
+        let precoTexto = "Sob consulta";
         if (item.precoUnitario > 0) {
             const sub = item.precoUnitario * item.quantidade;
             total += sub;
@@ -212,7 +320,7 @@ function atualizarCarrinhoUI() {
                     <input
                         type="text"
                         id="cart-cor-${idx}"
-                        value="${escaparHtml(item.cores || '')}"
+                        value="${escaparHtml(item.cores || "")}"
                         placeholder="Ex: Preto, Branco, Nude"
                         oninput="atualizarCorCarrinho(${idx}, this.value)"
                     >
@@ -227,11 +335,11 @@ function atualizarCarrinhoUI() {
                 </div>
             </div>
         `;
-    }).join('');
+    }).join("");
 
-    const totalEl = document.getElementById('cart-total-value');
+    const totalEl = document.getElementById("cart-total-value");
     if (temPrecoPendente && total === 0) {
-        totalEl.textContent = 'Sob consulta';
+        totalEl.textContent = "Sob consulta";
     } else if (temPrecoPendente) {
         totalEl.textContent = `${formatarMoeda(total)} + itens a consultar`;
     } else {
@@ -240,15 +348,15 @@ function atualizarCarrinhoUI() {
 }
 
 function toggleCart() {
-    document.getElementById('overlay').classList.toggle('open');
-    document.getElementById('cart-drawer').classList.toggle('open');
+    document.getElementById("overlay").classList.toggle("open");
+    document.getElementById("cart-drawer").classList.toggle("open");
 }
 
 function mostrarToast(msg) {
-    const toast = document.getElementById('toast');
+    const toast = document.getElementById("toast");
     toast.textContent = msg;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 2500);
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2500);
 }
 
 function enviarWhatsApp() {
@@ -257,8 +365,8 @@ function enviarWhatsApp() {
         return;
     }
 
-    const nomeCliente = document.getElementById('cliente-nome').value.trim();
-    const obs = document.getElementById('cliente-obs').value.trim();
+    const nomeCliente = document.getElementById("cliente-nome").value.trim();
+    const obs = document.getElementById("cliente-obs").value.trim();
 
     let mensagem = `Olá, PM Malhas! Gostaria de fazer o seguinte pedido:\n\n`;
     if (nomeCliente) {
@@ -269,8 +377,8 @@ function enviarWhatsApp() {
     let temConsulta = false;
 
     carrinho.forEach(item => {
-        const unidadeTexto = item.unidade === 'kg' ? 'Kg (fracionado)' : 'Kg (na peça fechada)';
-        const coresTexto = item.cores && item.cores.trim() ? item.cores.trim() : 'A combinar';
+        const unidadeTexto = item.unidade === "kg" ? "Kg (fracionado)" : "Kg (na peça fechada)";
+        const coresTexto = item.cores && item.cores.trim() ? item.cores.trim() : "A combinar";
 
         if (item.precoUnitario > 0) {
             const sub = item.precoUnitario * item.quantidade;
@@ -283,10 +391,10 @@ function enviarWhatsApp() {
     });
 
     if (total > 0) {
-        mensagem += `\n*Total estimado:* ${formatarMoeda(total)}${temConsulta ? ' + itens a consultar' : ''}\n`;
+        mensagem += `\n*Total estimado:* ${formatarMoeda(total)}${temConsulta ? " + itens a consultar" : ""}\n`;
     }
 
-    const temPecaFechada = carrinho.some(item => item.unidade === 'peca');
+    const temPecaFechada = carrinho.some(item => item.unidade === "peca");
     if (temPecaFechada) {
         mensagem += `\n_Obs.: peças fechadas pesam em torno de 19 a 20 kg (cobrança por kg)._\n`;
     }
@@ -296,8 +404,9 @@ function enviarWhatsApp() {
     }
 
     const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
-    window.open(url, '_blank');
+    window.open(url, "_blank");
 }
 
 renderCatalogo();
 atualizarCarrinhoUI();
+carregarPlanilha();
